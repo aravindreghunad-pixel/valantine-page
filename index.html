@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffebee;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            /* Allow scrolling now that we have a lane */
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s ease;
+            margin: 20px;
+            width: 90%;
+            max-width: 1000px;
+        }
+
+        h1 {
+            color: #d32f2f;
+        }
+
+        .buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #yesBtn {
+            background-color: #ed27c9;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        #noBtn {
+            background-color: #cac2c2;
+            color: white;
+            position: relative;
+            transition: left 0.2s ease, top 0.2s ease;
+        }
+
+        .heart-emoji {
+            position: fixed;
+            font-size: 1.5rem;
+            animation: floatUp 3s linear forwards;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* GRID LAYOUT - The "Old Way" */
+        #gallery {
+            display: none;
+        }
+
+        .balloon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .balloon-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            /* Increased to fit the tail */
+            position: relative;
+        }
+
+        .balloon::before {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid inherit;
+            /* This will match the balloon color */
+            border-top-color: inherit;
+        }
+
+        /* The Balloon String */
+        .balloon::after {
+            content: "";
+            position: absolute;
+            top: 125px;
+            /* Starts below the tie */
+            left: 50%;
+            width: 2px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.1);
+            transform-origin: top;
+            animation: swing 3s ease-in-out infinite;
+        }
+
+        /* Swing animation for the string to make it look airy */
+        @keyframes swing {
+
+            0%,
+            100% {
+                transform: translateX(-50%) rotate(5deg);
+            }
+
+            50% {
+                transform: translateX(-50%) rotate(-5deg);
+            }
+        }
+
+        .balloon {
+            width: 100px;
+            height: 120px;
+            background-color: #ff4081;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: inset -10px -10px 15px rgba(0, 0, 0, 0.1), 5px 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .balloon-inner-shine {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            width: 25px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+
+        .img-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .memory-card {
+            max-width: 100%;
+            display: none;
+            width: 100%;
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: popOpen 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .memory-card img {
+            width: 100%;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .memory-card p {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: #555;
+        }
+
+        .memory-card:hover img {
+            transform: scale(1.15);
+            /* Smooth Zoom */
+        }
+
+        .memory-card:hover .date-overlay {
+            transform: translateY(0);
+            /* Slide up the date */
+        }
+
+        .date-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(235, 96, 203, 0.85);
+            /* Semi-transparent romantic red */
+            color: white;
+            padding: 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transform: translateY(100%);
+            /* Start hidden */
+            transition: transform 0.4s ease;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes popOpen {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* THE FINAL POP OUT */
+        #finalMessage {
+            display: none;
+            margin-top: 50px;
+            padding: 30px;
+            border-top: 3px dashed #ff4081;
+        }
+
+        .pop-out-text {
+            font-size: 2.5rem;
+            color: #ff1744;
+            animation: megaPop 0.8s infinite alternate;
+            display: block;
+        }
+
+        @keyframes megaPop {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            background-color: #ff4081;
+            color: white;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="mainCard" style="background-color: #FAFCFB ">
+        <div id="questionSection" >
+            <div>
+                <img src="tt.gif" alt="not available" style="width: 300px; ">
+            </div>
+            <h1>Will you be my Valentine? ❤️</h1>
+            <div class="buttons">
+                <button id="yesBtn" onclick="showLove()">Yes!</button>
+                <button id="noBtn" onmouseover="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div id="gallery">
+            <h1>Our Memory Lane 🎈</h1>
+            <p>Pop the balloons to see our favorite moments!</p>
+
+            <div class="balloon-grid">
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FFF176;">
+                        <span class="balloon-inner-shine"></span>
+                    1</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p1.jpg">
+                            <div class="date-overlay">Nov 30, 2019</div>
+                        </div>
+                        <p>Where it all began.... ✨</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FFD54F;">
+                        <span class="balloon-inner-shine"></span>
+                    2</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p2.jpg">
+                            <div class="date-overlay">Feb 09, 2020</div>
+                        </div>
+                        <p>That  spark and tention....⚡</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FFB74D;">
+                        <span class="balloon-inner-shine"></span>
+                    3</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p3.jpg">
+                            <div class="date-overlay">Sept 10, 2021</div>
+                        </div>
+                        <p>Our first 😘</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FFA726;">
+                        <span class="balloon-inner-shine"></span>
+                    4</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p4.jpg">
+                            <div class="date-overlay">April 5, 2022</div>
+                        </div>
+                        <p>Adventure rides begin</p>
+                    </div>
+                </div>
+
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FF8A65;">
+                        <span class="balloon-inner-shine"></span>
+                    5</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p5.jpg">
+                            <div class="date-overlay">May 25, 2022</div>
+                        </div>
+                        <p>Here begins the mirror selfies 🚗</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FF7043;">
+                        <span class="balloon-inner-shine"></span>
+                    6</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p6.jpg">
+                            <div class="date-overlay">Jul 16, 2022</div>
+                        </div>
+                        <p>Our First Banglore trip ..🚄</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #FF5722;">
+                        <span class="balloon-inner-shine"></span>
+                    7</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p7.jpg">
+                            <div class="date-overlay">Aug 20, 2023</div>
+                        </div>
+                        <p>Meeting friends .. 😵‍💫</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #F4511E;">
+                        <span class="balloon-inner-shine"></span>
+                    8</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p8.jpg">
+                            <div class="date-overlay">Nov 11, 2023</div>
+                        </div>
+                        <p>Auto selfies 😘</p>
+                    </div>
+                </div>
+
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #F06292;">
+                        <span class="balloon-inner-shine"></span>
+                    9</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p9.jpg">
+                            <div class="date-overlay">Mar 16, 2024</div>
+                        </div>
+                        <p>Discovered Airbnb ..🏠</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #EC407A;">
+                        <span class="balloon-inner-shine"></span>
+                    10</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p10.jpg">
+                            <div class="date-overlay">Mar 18, 2024</div>
+                        </div>
+                        <p>Cubbon Park 🍭</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #E91E63;">
+                        <span class="balloon-inner-shine"></span>
+                    11</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p11.jpg">
+                            <div class="date-overlay">May 6, 2024</div>
+                        </div>
+                        <p>Chasing Mountains  👩‍❤️‍👨</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #D81B60;">
+                        <span class="balloon-inner-shine"></span>
+                    12</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p12.jpg">
+                            <div class="date-overlay">Oct 31, 2024</div>
+                        </div>
+                        <p>My favorite view 😍</p>
+                    </div>
+                </div>
+
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #C2185B;">
+                        <span class="balloon-inner-shine"></span>
+                    13</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p13.jpg">
+                            <div class="date-overlay">Nov 16, 2024</div>
+                        </div>
+                        <p>Our Fav Airbnb 🏠</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #AD1457;">
+                        <span class="balloon-inner-shine"></span>
+                    14</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p14.jpg">
+                            <div class="date-overlay">Nov 17, 2024</div>
+                        </div>
+                        <p>just love this pic</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #880E4F;">
+                        <span class="balloon-inner-shine"></span>
+                    15</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p15.jpg">
+                            <div class="date-overlay">Feb 15, 2025</div>
+                        </div>
+                        <p>Hampi Dairies ...</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #D32F2F;">
+                        <span class="balloon-inner-shine"></span>
+                    16</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p16.jpg">
+                            <div class="date-overlay">Apr 6, 2025</div>
+                        </div>
+                        <p>Lets go watch 🛬</p>
+                    </div>
+                </div>
+
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #C62828;">
+                        <span class="balloon-inner-shine"></span>
+                    17</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p17.jpg">
+                            <div class="date-overlay">June 1, 2025</div>
+                        </div>
+                        <p>Best Birthday Ever</p>
+                    </div>
+                </div>
+                
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #B71C1C;">
+                        <span class="balloon-inner-shine"></span>
+                    18</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p19.jpg">
+                            <div class="date-overlay">May 31, 2025</div>
+                        </div>
+                        <p>pink shirt supremacy 🌎</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #D50000;">
+                        <span class="balloon-inner-shine"></span>
+                    19</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p18.jpg">
+                            <div class="date-overlay">Aug 9, 2025</div>
+                        </div>
+                        <p>you look too cute to ignore this pic </p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #C62828;">
+                        <span class="balloon-inner-shine"></span>
+                    20</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p20.jpg">
+                            <div class="date-overlay">Oct 21, 2025</div>
+                        </div>
+                        <p>Best place to sleep 💎</p>
+                    </div>
+                </div>
+
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #B71C1C;">
+                        <span class="balloon-inner-shine"></span>
+                    21</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p21.jpg">
+                            <div class="date-overlay">Dec 09, 2025</div>
+                        </div>
+                        <p>cherry blossom 👑</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #9C0000;">
+                        <span class="balloon-inner-shine"></span>
+                    22</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p22.jpg">
+                            <div class="date-overlay">Jan 01, 2026</div>
+                        </div>
+                        <p>flag off to Naatile dates </p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #7B0000;">
+                        <span class="balloon-inner-shine"></span>
+                    23</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p23.jpg">
+                            <div class="date-overlay">Jan 24, 2026</div>
+                        </div>
+                        <p>My soulmate 💘</p>
+                    </div>
+                </div>
+                <div class="balloon-wrapper">
+                    <div class="balloon" onclick="pop(this)" style="background-color: #4A0000; color: white;">
+                        <span class="balloon-inner-shine"></span>
+                    24</div>
+                    <div class="memory-card">
+                        <div class="img-container"><img src="p24.gif">
+                            <div class="date-overlay">Today</div>
+                        </div>
+                        <p>Always & Forever(lots more to click) ♾️</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="finalMessage">
+                <h1 class="pop-out-text">Happy Valentine's Day! 🥂❤️</h1>
+                <p>I love you to the moon and back!</p>
+                <button class="back-btn" id="scrollUpBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Back
+                    to Top ⬆️</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let yesScale = 1;
+        let poppedCount = 0;
+        const totalBalloons = 24;
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+
+            // 1. Make the 'No' button jump to a random spot
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            // 2. Make the 'Yes' button GROW
+            yesScale += 2;
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // 3. Change the 'No' button text as she tries
+            const phrases = ["Are you sure nunu ?", "Really pepe?", "yes njekkk ", "Pshhh", "Samadhikyilla!"];
+            noBtn.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+
+            // 4. Spawn a sad emoji near the no button
+            spawnEmoji('😢');
+        }
+
+        function showLove() {
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('gallery').style.display = 'block';
+            document.body.style.backgroundColor = "#fff5f8";
+        }
+
+        function pop(balloonElement) {
+            const wrapper = balloonElement.parentElement;
+            const card = wrapper.querySelector('.memory-card');
+            balloonElement.style.display = 'none';
+            card.style.display = 'block';
+            poppedCount++;
+
+            for (let i = 0; i < 8; i++) spawnEmoji('✨');
+
+            if (poppedCount === totalBalloons) {
+                setTimeout(() => {
+                    const finalMsg = document.getElementById('finalMessage');
+                    finalMsg.style.display = 'block';
+                    document.getElementById('scrollUpBtn').style.display = 'inline-block';
+                    finalMsg.scrollIntoView({ behavior: 'smooth' });
+
+                    let storm = setInterval(() => {
+                        spawnEmoji('❤️');
+                        spawnEmoji('💖');
+                    }, 150);
+                    setTimeout(() => clearInterval(storm), 4000);
+                }, 500);
+            }
+        }
+
+        function spawnEmoji(type) {
+            const emoji = document.createElement('div');
+            emoji.className = 'heart-emoji';
+            emoji.innerText = type;
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.top = '100vh';
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 3000);
+        }
+    </script>
+</body>
+
+</html>
